@@ -15,16 +15,20 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy on Hoth
+    name: Deploy to Hoth
     runs-on: self-hosted
     timeout-minutes: 10
 
     steps:
-      - name: Fast-forward and deploy
+      - name: Deploy over the LAN
         run: |
           set -euo pipefail
-          cd /home/sd/portfolio
-          git fetch --prune origin main
-          git merge --ff-only origin/main
-          ./deploy.sh
-          curl -fsS --max-time 15 http://127.0.0.1/ >/dev/null
+
+          ssh \
+            -i "$HOME/.ssh/portfolio_actions" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            sd@192.168.1.179 \
+            'bash -lc "set -euo pipefail; cd /home/sd/portfolio; git fetch --prune origin main; git merge --ff-only origin/main; ./deploy.sh; curl -fsS --max-time 15 http://127.0.0.1/ >/dev/null"'
