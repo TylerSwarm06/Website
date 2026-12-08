@@ -3,121 +3,543 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Homelab Command Center is John Tyler Swarm's platform for working on and extending Hoth from a laptop." />
   <title>Homelab Command Center | John Tyler Swarm</title>
+  <meta
+    name="description"
+    content="Homelab Command Center is John Tyler Swarm's remote operations platform for working on Hoth from a laptop."
+  />
   <style>
     :root {
       --bg: #0b1220;
+      --bg-alt: #10192b;
       --panel: rgba(17, 26, 43, 0.84);
-      --border: rgba(255, 255, 255, 0.08);
+      --panel-border: rgba(255, 255, 255, 0.08);
       --text: #e5ecf5;
       --muted: #9fb0c7;
       --accent: #6ee7b7;
-      --blue: #60a5fa;
+      --accent-2: #60a5fa;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --max-width: 1180px;
     }
+
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
-      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(96, 165, 250, 0.16), transparent 35%),
+        radial-gradient(circle at top right, rgba(110, 231, 183, 0.12), transparent 30%),
+        linear-gradient(180deg, #08101c 0%, #0b1220 100%);
       color: var(--text);
-      font: 16px/1.7 Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: radial-gradient(circle at top left, rgba(96,165,250,.16), transparent 35%),
-        radial-gradient(circle at top right, rgba(110,231,183,.12), transparent 30%),
-        linear-gradient(180deg, #08101c, var(--bg));
+      min-height: 100vh;
+      line-height: 1.68;
     }
-    a { color: inherit; text-decoration: none; }
-    .container { width: min(1180px, calc(100% - 2rem)); margin: 0 auto; }
-    .site-header { position: sticky; top: 0; z-index: 2; background: rgba(8,16,28,.82); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(96,165,250,.28); }
-    .header-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-    .brand { font-weight: 700; }
-    nav { display: flex; gap: .5rem; flex-wrap: wrap; }
-    nav a { padding: .55rem .9rem; color: #d7e3f4; border-radius: 10px; }
-    nav a:hover, nav a.active { color: #7dd3fc; background: rgba(96,165,250,.1); }
-    main { padding: 3rem 0 5rem; }
-    .hero, .grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 1.2rem; }
-    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.2rem; }
-    .card { padding: 1.6rem; border: 1px solid var(--border); border-radius: 20px; background: var(--panel); box-shadow: 0 18px 40px rgba(0,0,0,.24); }
-    .eyebrow { margin-bottom: .8rem; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-    h1 { margin: 0 0 1rem; font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.08; }
-    h2 { margin: 0 0 .7rem; font-size: 1.35rem; }
-    h3 { margin: 0 0 .45rem; font-size: 1rem; }
-    p { margin: 0 0 1rem; color: var(--muted); }
-    p:last-child { margin-bottom: 0; }
-    ul { margin: .4rem 0 0; padding-left: 1.2rem; color: var(--muted); }
-    .stat { padding: .9rem 1rem; border: 1px solid var(--border); border-radius: 14px; background: rgba(255,255,255,.04); }
-    .stat + .stat { margin-top: .8rem; }
-    .stat strong { display: block; }
-    .back-link { display: inline-block; margin-top: .3rem; color: var(--blue); font-weight: 700; }
-    footer { padding: 1rem 0; border-top: 1px solid var(--border); color: var(--muted); }
-    @media (max-width: 760px) {
-      .header-inner { padding: .8rem 0; align-items: flex-start; flex-direction: column; }
-      .hero, .grid { grid-template-columns: 1fr; }
-      main { padding-top: 2rem; }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(var(--max-width), calc(100% - 2rem));
+      margin: 0 auto;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(8, 16, 28, 0.72);
+      border-bottom: 1px solid rgba(96, 165, 250, 0.28);
+    }
+
+    .header-inner {
+      width: min(var(--max-width), calc(100% - 2rem));
+      margin: 0 auto;
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .nav a {
+      color: #d7e3f4;
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 500;
+      padding: 0.7rem 1.15rem;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      transition: 0.2s ease;
+    }
+
+    .nav a:hover,
+    .nav a:focus-visible {
+      color: #ffffff;
+      border-color: rgba(96, 165, 250, 0.28);
+      background: rgba(96, 165, 250, 0.08);
+      outline: none;
+    }
+
+    .nav a.active {
+      color: #7dd3fc;
+      border-color: rgba(37, 99, 235, 0.45);
+      background: rgba(0, 88, 255, 0.12);
+      box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.08);
+    }
+
+    main {
+      padding: 3.25rem 0 5rem;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero-card,
+    .section-card,
+    .focus-card,
+    .visual-card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card,
+    .section-card,
+    .visual-card {
+      padding: 1.6rem;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      margin: 0 0 1rem;
+      font-size: clamp(2.3rem, 5vw, 4rem);
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+    }
+
+    h2 {
+      margin: 0 0 0.9rem;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    h3 {
+      margin: 0 0 0.6rem;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin: 0 0 1rem;
+      color: var(--muted);
+    }
+
+    .hero-side {
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .stat {
+      padding: 0.9rem 1rem;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .stat strong {
+      display: block;
+      margin-bottom: 0.2rem;
+      color: var(--text);
+      font-size: 0.98rem;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .focus-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .focus-card {
+      padding: 1.2rem;
+    }
+
+    .focus-card p {
+      margin: 0;
+      font-size: 0.96rem;
+    }
+
+    .visual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.1rem;
+      margin-top: 1rem;
+    }
+
+    .visual-card {
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.03));
+      border-style: dashed;
+    }
+
+    .visual-card strong {
+      display: block;
+      margin-bottom: 0.45rem;
+      font-size: 1rem;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .flow-step {
+      padding: 1rem;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      min-height: 100%;
+    }
+
+    .flow-step strong {
+      display: block;
+      margin-bottom: 0.35rem;
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+
+    .flow-step span {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 1.1rem;
+    }
+
+    li + li {
+      margin-top: 0.45rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    .back-link:hover,
+    .back-link:focus-visible {
+      gap: 0.72rem;
+      outline: none;
+      color: #93c5fd;
+    }
+
+    .site-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 1.5rem 0 2rem;
+      color: var(--muted);
+      background: rgba(8, 16, 28, 0.45);
+    }
+
+    .footer-inner {
+      width: min(var(--max-width), calc(100% - 2rem));
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 980px) {
+      .hero,
+      .two-col,
+      .focus-grid,
+      .visual-grid,
+      .flow {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .header-inner {
+        min-height: auto;
+        padding: 0.9rem 0;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .hero-card,
+      .section-card,
+      .visual-card,
+      .hero-side,
+      .focus-card {
+        padding: 1.2rem;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 10vw, 2.8rem);
+      }
     }
   </style>
 </head>
 <body>
   <header class="site-header">
-    <div class="header-inner container">
+    <div class="header-inner">
       <a class="brand" href="/">John Tyler Swarm</a>
-      <nav aria-label="Primary navigation">
+
+      <nav class="nav" aria-label="Primary navigation">
         <a href="/">Home</a>
         <a href="/resume.html">Resume</a>
         <a href="/blog.html">Blog</a>
-        <a class="active" aria-current="page" href="/projects.html">Projects</a>
+        <a href="/projects.html" class="active" aria-current="page">Projects</a>
       </nav>
     </div>
   </header>
+
   <main>
     <div class="container">
-      <section class="hero" aria-labelledby="case-title">
-        <div class="card">
-          <div class="eyebrow">Project Case Study</div>
-          <h1 id="case-title">Homelab Command Center</h1>
-          <p>I built the Homelab Command Center as a remote operations platform for Hoth. From my laptop, I can use it as a foundation for doing the work I need on the server and extending the platform with new capabilities.</p>
+      <section class="hero" aria-labelledby="command-center-title">
+        <div class="hero-card">
+          <div class="eyebrow" style="color:#38bdf8;">Project Details</div>
+          <h1 id="command-center-title">Homelab Command Center</h1>
+          <p>
+            I built the Homelab Command Center as a remote operations platform for Hoth. From my
+            laptop, I can use it as a foundation for doing the work I need on the server and
+            extending the platform with new capabilities.
+          </p>
           <a class="back-link" href="/projects.html">← Back to projects</a>
         </div>
-        <aside class="card" aria-label="Project summary">
-          <div class="stat"><strong>What I wanted to accomplish</strong><span>Work with Hoth remotely, using my laptop as the starting point.</span></div>
-          <div class="stat"><strong>Platform</strong><span>A flexible interface and service layer built around my homelab.</span></div>
-          <div class="stat"><strong>Focus</strong><span>Remote access, useful workflows, and room to extend the platform.</span></div>
+
+        <aside class="hero-card hero-side" aria-label="Project summary">
+          <div class="stat">
+            <strong>Core Focus</strong>
+            <span>Remote operations, platform extensibility, and self-hosted infrastructure</span>
+          </div>
+          <div class="stat">
+            <strong>What I wanted to accomplish</strong>
+            <span>Work from my laptop and do whatever I need on Hoth</span>
+          </div>
         </aside>
       </section>
-      <div class="grid">
-        <section class="card">
+
+      <div class="layout">
+        <section class="section-card">
           <h2>Overview</h2>
-          <p>Hoth is the server at the center of my homelab. I wanted to work with it from my laptop and shape the tools around the jobs I want it to handle. The Command Center is the platform I use to do that.</p>
-          <p>The goal is to make the platform useful beyond any one screen or task. As my needs change, I can add capabilities and workflows that let me do more with Hoth remotely.</p>
+          <p>
+            Hoth is the server at the center of my homelab. I wanted to work with it from my laptop
+            and shape the tools around the jobs I want it to handle. The Command Center is the
+            platform I use to do that.
+          </p>
+          <p>
+            The goal is to make the platform useful beyond any one task. As my needs change, I can
+            add capabilities and workflows that let me do more with Hoth remotely.
+          </p>
         </section>
-        <section class="card">
-          <h2>Platform Foundation</h2>
-          <ul>
-            <li>A web interface I can reach from my laptop</li>
-            <li>A backend API that provides a foundation for platform capabilities</li>
-            <li>Containerized services that make up the homelab environment</li>
-            <li>System and service visibility to help me understand the environment I am working with</li>
-          </ul>
+
+        <section class="section-card">
+          <h2>What I Built</h2>
+          <div class="two-col">
+            <div>
+              <h3>Remote Operations Platform</h3>
+              <p>
+                I built the Command Center so I can reach Hoth from my laptop and use the platform
+                as a starting point for work on the server.
+              </p>
+            </div>
+            <div>
+              <h3>Extensible Capabilities</h3>
+              <p>
+                The platform is designed to grow with the tasks I want Hoth to handle. I can add
+                tools and workflows as new needs come up.
+              </p>
+            </div>
+            <div>
+              <h3>Connected Services</h3>
+              <p>
+                I organize the platform as web, backend, and host services that work together to
+                provide a remote way to use my homelab.
+              </p>
+            </div>
+            <div>
+              <h3>Operational Context</h3>
+              <p>
+                Service and system status help me understand the environment while I work. They
+                support the platform without defining what it can do.
+              </p>
+            </div>
+          </div>
         </section>
-        <section class="card">
-          <h2>How It Fits Together</h2>
-          <p>I run the platform as containerized services on Hoth. A web interface gives me a remote entry point, and a backend API provides a place to connect the functionality I build. Networking and service routing tie those pieces together so I can reach the platform from my laptop.</p>
-        </section>
-        <section class="card">
+
+        <section class="section-card">
           <h2>Why This Project Matters</h2>
-          <p>The Command Center gives me a flexible way to use my own infrastructure. I can build the platform around real tasks on Hoth instead of relying on a fixed set of features, and expand it when I want the server to do something new.</p>
-          <p>System and service status help me understand the environment and check results, but they are only one part of the platform. The larger goal is to have a flexible remote way to do whatever I need on Hoth.</p>
+          <p>
+            The Command Center gives me a flexible way to use my own infrastructure. I can build the
+            platform around real tasks on Hoth instead of relying on a fixed set of features, and
+            extend it whenever I want the server to do something new.
+          </p>
+          <p>
+            System and service status help me understand the environment and check results, but they
+            are only one part of the platform. The larger goal is to have a flexible remote way to
+            do whatever I need on Hoth.
+          </p>
         </section>
-        <section class="card">
+
+        <section class="section-card">
+          <h2>Architecture</h2>
+          <p>
+            I run the platform as containerized services on Hoth. A web interface gives me a remote
+            entry point, and a backend API provides a place to connect the functionality I build.
+            Networking and service routing tie those pieces together so I can reach the platform
+            from my laptop.
+          </p>
+
+        </section>
+
+        <section class="section-card">
+          <h2>System Flow</h2>
+          <div class="flow">
+            <div class="flow-step">
+              <strong>1. Connect from my laptop</strong>
+              <span>I open the Command Center remotely.</span>
+            </div>
+            <div class="flow-step">
+              <strong>2. Reach Hoth</strong>
+              <span>The platform connects me to the server and its services.</span>
+            </div>
+            <div class="flow-step">
+              <strong>3. Choose a task</strong>
+              <span>I use an existing capability or add a workflow for a new need.</span>
+            </div>
+            <div class="flow-step">
+              <strong>4. Work on the server</strong>
+              <span>The platform gives me a way to do the work I need on Hoth.</span>
+            </div>
+            <div class="flow-step">
+              <strong>5. Extend the platform</strong>
+              <span>I can add tools and workflows as my needs evolve.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <h2>Technical Focus Areas</h2>
+          <div class="focus-grid">
+            <div class="focus-card">
+              <h3>Remote Operations</h3>
+              <p>Accessing and working with Hoth from my laptop.</p>
+            </div>
+            <div class="focus-card">
+              <h3>Platform Design</h3>
+              <p>Building a flexible foundation that can support different tasks.</p>
+            </div>
+            <div class="focus-card">
+              <h3>Extensibility</h3>
+              <p>Adding tools and workflows as new needs come up.</p>
+            </div>
+            <div class="focus-card">
+              <h3>Infrastructure</h3>
+              <p>Connecting the web interface, backend, network, and services on Hoth.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
           <h2>What I Learned</h2>
-          <p>Building this platform has pushed me to think beyond a single application and toward the ways I want to use the server over time. A useful foundation needs to make remote work practical while leaving room for new tools and workflows as my needs evolve.</p>
+          <p>
+            Building this platform has pushed me to think beyond a single application and toward the
+            ways I want to use the server over time. A useful foundation needs to make remote work
+            practical while leaving room for new tools and workflows as my needs evolve.
+          </p>
+          <p>
+            It has also reinforced the value of designing infrastructure around the work I want it
+            to make possible.
+          </p>
         </section>
-        <section class="card">
-          <h2>Technologies</h2>
-          <p>Linux · Docker · FastAPI · Networking · JavaScript</p>
+
+        <section class="section-card">
+          <h2>Next Improvements</h2>
+          <ul>
+            <li>Add capabilities for more of the tasks I want to handle on Hoth</li>
+            <li>Build reusable workflows for common operations</li>
+            <li>Improve how new tools connect to the platform</li>
+            <li>Continue refining remote access and day-to-day use</li>
+          </ul>
         </section>
       </div>
     </div>
   </main>
-  <footer><div class="container">© 2026 John Tyler Swarm</div></footer>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© 2026 John Tyler Swarm</div>
+      <div>Homelab Command Center project detail</div>
+    </div>
+  </footer>
 </body>
 </html>
