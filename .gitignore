@@ -3,3 +3,6 @@ __pycache__/
 .env
 *.log
 node_modules/
+/status/status.json
+/backend/main.py.pre-hardening
+/docker-compose.yml.pre-hardening
