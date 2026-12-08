@@ -1,0 +1,30 @@
+name: Deploy portfolio
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy on Hoth
+    runs-on: self-hosted
+    timeout-minutes: 10
+
+    steps:
+      - name: Fast-forward and deploy
+        run: |
+          set -euo pipefail
+          cd /home/sd/portfolio
+          git fetch --prune origin main
+          git merge --ff-only origin/main
+          ./deploy.sh
+          curl -fsS --max-time 15 http://127.0.0.1/ >/dev/null
