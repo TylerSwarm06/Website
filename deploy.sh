@@ -18,6 +18,18 @@ if [ -d frontend/public/projects ]; then
   cp frontend/public/projects/*.html frontend/dist/projects/ 2>/dev/null || true
 fi
 
+mkdir -p frontend/dist/projects/assets
+
+# Publish only the intended website images; keep Draw.io source files private.
+cp frontend/public/projects/assets/hoth-infrastructure.svg frontend/dist/projects/assets/
+cp frontend/public/projects/assets/grafana-infrastructure.png frontend/dist/projects/assets/
+cp frontend/public/projects/assets/grafana-docker.png frontend/dist/projects/assets/
+cp frontend/public/projects/assets/grafana-monitoring.png frontend/dist/projects/assets/
+
+rm -f frontend/dist/projects/assets/hoth-infrastructure.drawio
+rm -f frontend/dist/projects/assets/hoth-infrastructure.backup.drawio
+
+
 if [ -d frontend/public/blog ]; then
   cp frontend/public/blog/*.html frontend/dist/blog/ 2>/dev/null || true
 fi
