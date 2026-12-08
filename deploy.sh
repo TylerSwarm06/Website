@@ -9,6 +9,7 @@ mkdir -p frontend/dist/blog
 mkdir -p frontend/dist/projects
 
 cp frontend/index.html frontend/dist/index.html
+cp frontend/public/projects.html frontend/dist/projects.html
 cp frontend/public/resume.html frontend/dist/resume.html
 cp frontend/public/blog.html frontend/dist/blog.html
 cp frontend/public/resume.pdf frontend/dist/resume.pdf
