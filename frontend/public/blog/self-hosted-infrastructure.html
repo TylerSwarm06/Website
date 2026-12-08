@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Building My Self-Hosted Infrastructure | John Tyler Swarm</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="How a personal portfolio grew into a connected, monitored homelab.">
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      line-height: 1.7;
+    }
+    a { color: #38bdf8; text-decoration: none; }
+    a:hover { color: #7dd3fc; }
+    header {
+      padding: 20px;
+      border-bottom: 1px solid #334155;
+    }
+    .topbar {
+      max-width: 900px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .site-name { color: #e2e8f0; font-weight: 700; font-size: 1.1rem; }
+    nav { display: flex; gap: 18px; flex-wrap: wrap; }
+    nav a { color: #cbd5e1; }
+    main {
+      max-width: 760px;
+      margin: 60px auto;
+      padding: 0 22px;
+    }
+    .eyebrow {
+      color: #38bdf8;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: .8rem;
+      font-weight: 600;
+    }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; margin: 12px 0; }
+    .date { color: #94a3b8; font-size: .95rem; margin-bottom: 32px; }
+    h2 { font-size: 1.35rem; margin-top: 32px; }
+    p { color: #cbd5e1; }
+    footer {
+      text-align: center;
+      padding: 30px 20px;
+      border-top: 1px solid #334155;
+      color: #94a3b8;
+    }
+    @media (max-width: 600px) {
+      main { margin: 38px auto; }
+      header { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <a class="site-name" href="/">John Tyler Swarm</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/projects.html">Projects</a>
+        <a href="/blog.html">Blog</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="eyebrow">Infrastructure</div>
+    <h1>Building My Self-Hosted Infrastructure</h1>
+    <div class="date">December 8, 2026</div>
+
+    <p><em>How a personal portfolio grew into a connected, monitored homelab.</em></p>
+
+    <p>
+      What started as a project to host my own portfolio gradually became something much bigger:
+      a self-hosted environment where applications, infrastructure, and monitoring work together.
+    </p>
+    <p>
+      I wanted more than a website running on a server. I wanted to understand the systems behind
+      it and build an environment I could operate and expand myself.
+    </p>
+
+    <h2>Bringing the pieces together</h2>
+    <p>
+      The foundation is Hoth, my Ubuntu-based homelab server. Docker provides the foundation for
+      running services as containers, while a reverse proxy handles routing traffic to the
+      applications behind it.
+    </p>
+    <p>
+      As the environment grew, keeping track of individual services became just as important as
+      running them. I added health reporting and monitoring so I could see what was happening
+      instead of relying on applications simply appearing to work.
+    </p>
+
+    <h2>Making the system observable</h2>
+    <p>
+      Prometheus collects metrics from the environment, and Grafana turns those metrics into
+      dashboards that make system activity easier to understand.
+    </p>
+    <p>
+      This changed how I approached operating the server. Instead of checking services one at a
+      time, I could look at resource usage, container activity, and system health in one place.
+    </p>
+
+    <h2>What I learned</h2>
+    <p>
+      The biggest lesson was that getting an application running is only one part of building a
+      reliable system.
+    </p>
+    <p>
+      Networking, service communication, monitoring, and clear organization all matter. Each new
+      component adds capability, but it also adds something that needs to be understood and
+      maintained.
+    </p>
+    <p>
+      I also learned the value of building incrementally. Getting the foundation right makes it
+      easier to add services without turning the environment into something difficult to manage.
+    </p>
+
+    <h2>What's next</h2>
+    <p>
+      I'm continuing to improve the infrastructure and building a Homelab Command Center to make
+      working with Hoth easier from my laptop.
+    </p>
+    <p>
+      The goal isn't just to run more services. It's to build a system I understand, can monitor,
+      and can continue improving over time.
+    </p>
+
+    <p><a href="/blog.html">← Back to the blog</a></p>
+  </main>
+
+  <footer>© 2026 John Tyler Swarm • Built on my homelab</footer>
+</body>
+</html>
