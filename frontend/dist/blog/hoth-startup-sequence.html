@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>What Happens When Hoth Reboots Without Me? | John Tyler Swarm</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Making my homelab recover on its own instead of relying on me to fix things every time the server restarts.">
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      line-height: 1.7;
+    }
+    a { color: #38bdf8; text-decoration: none; }
+    a:hover { color: #7dd3fc; }
+    header {
+      padding: 20px;
+      border-bottom: 1px solid #334155;
+    }
+    .topbar {
+      max-width: 900px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .site-name { color: #e2e8f0; font-weight: 700; font-size: 1.1rem; }
+    nav { display: flex; gap: 18px; flex-wrap: wrap; }
+    nav a { color: #cbd5e1; }
+    main {
+      max-width: 760px;
+      margin: 60px auto;
+      padding: 0 22px;
+    }
+    .eyebrow {
+      color: #38bdf8;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: .8rem;
+      font-weight: 600;
+    }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; margin: 12px 0; }
+    .date { color: #94a3b8; font-size: .95rem; margin-bottom: 32px; }
+    h2 { font-size: 1.35rem; margin-top: 32px; }
+    p { color: #cbd5e1; }
+    figure { margin: 28px 0; }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid #334155;
+      border-radius: 10px;
+    }
+    figcaption {
+      color: #94a3b8;
+      font-size: .88rem;
+      margin-top: 9px;
+    }
+    footer {
+      text-align: center;
+      padding: 30px 20px;
+      border-top: 1px solid #334155;
+      color: #94a3b8;
+    }
+    @media (max-width: 600px) {
+      main { margin: 38px auto; }
+      header { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <a class="site-name" href="/">John Tyler Swarm</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/projects.html">Projects</a>
+        <a href="/blog.html">Blog</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="eyebrow">Infrastructure</div>
+    <h1>What Happens When Hoth Reboots Without Me?</h1>
+    <div class="date">December 18, 2026</div>
+
+    <p><em>Making my homelab recover on its own, instead of relying on me to fix things every time the server restarts.</em></p>
+
+    <p>
+      Hoth has grown quite a bit from where it started. It's no longer just a machine
+      hosting my portfolio. It now runs the services behind my website, APIs, AI
+      environment, monitoring stack, and the Homelab Command Center I'm building.
+    </p>
+
+    <p>
+      That growth is great, but it also means a reboot has more riding on it. I don't
+      want every restart to turn into a trip through SSH sessions, manually starting
+      containers, and figuring out which service decided not to come back.
+    </p>
+
+    <p>
+      I wanted to answer a pretty simple question: if Hoth restarts while I'm nowhere
+      near it, will everything recover without me?
+    </p>
+
+    <h2>Cleaning up before testing</h2>
+
+    <p>
+      Before testing startup recovery, I needed to deal with a few things that were
+      already getting in the way. There were services enabled that I wasn't using,
+      along with a few that were failing for reasons unrelated to the applications
+      I actually wanted to run.
+    </p>
+
+    <p>
+      XRDP was conflicting with GNOME Remote Desktop, auto-cpufreq was failing because
+      of a missing Python dependency, and an unused Snap installation of Prometheus
+      had a corrupted time-series database. None of those needed to be part of Hoth's
+      normal startup, so I disabled them and cleared the old failure states.
+    </p>
+
+    <p>
+      This wasn't about making the server look perfect. It was about removing
+      unnecessary noise so that a real startup problem would be easier to spot.
+    </p>
+
+    <h2>Getting Cloudflare out of Docker</h2>
+
+    <p>
+      One of the bigger changes was moving Cloudflare Tunnel out of its Docker
+      container and into a native systemd service. The tunnel is now installed and
+      managed directly by Ubuntu, with its token stored in a protected file under
+      <code>/etc/cloudflared/</code>.
+    </p>
+
+    <p>
+      That means the tunnel process itself no longer needs Docker to launch or stay
+      running. It has its own system service and can be managed independently of the
+      container stack.
+    </p>
+
+    <p>
+      There's an important distinction here, though: moving the tunnel out of Docker
+      doesn't move the applications behind it. Most of the services Cloudflare sends
+      traffic to are still hosted in Docker. The change removes Docker as a runtime
+      dependency for the tunnel, not as a dependency for every website or application
+      it exposes.
+    </p>
+
+    <p>
+      I also had to account for Docker's networking behavior. Docker can create its
+      own firewall rules, so relying on UFW alone doesn't necessarily control every
+      path to a published container port. I added a dedicated rule set in Docker's
+      <code>DOCKER-USER</code> chain to allow trusted traffic from my LAN and block
+      other inbound traffic arriving over the server's Wi-Fi interface.
+    </p>
+
+    <h2>Making startup order intentional</h2>
+
+    <p>
+      Having services start automatically is useful, but the order matters too.
+      Hoth's intended startup sequence is:
+    </p>
+
+    <p>
+      <strong>Network → Docker → Docker firewall rules → Cloudflare Tunnel</strong>
+    </p>
+
+    <p>
+      Docker needs to be available before its firewall rules can be applied. The
+      tunnel is then ordered after Docker and the firewall service so that the
+      container networking and access rules are in place before the tunnel starts
+      forwarding traffic to those applications.
+    </p>
+
+    <p>
+      This is a deliberate startup-order choice, not a claim that Cloudflare Tunnel
+      technically requires Docker to run. The tunnel is now a native service. The
+      ordering simply makes the environment it connects to more predictable when
+      Hoth boots.
+    </p>
+
+    <h2>Checking what comes back</h2>
+
+    <p>
+      I checked the restart behavior for the Docker containers and the native
+      systemd services. Containers that should return automatically have restart
+      policies configured, while services such as the Command Center backend,
+      frontend, and portfolio watcher are managed by systemd.
+    </p>
+
+    <p>
+      Then came the part that actually mattered: rebooting Hoth and checking what
+      happened afterward.
+    </p>
+
+    <p>
+      After the restart, systemd reported the system as running with no failed
+      units. The critical services I checked were active, and Docker had brought
+      back 23 running containers. I also checked the local HTTP endpoints for the
+      portfolio, APIs, Command Center, Grafana, Prometheus, and Mealie. Those checks
+      returned successfully.
+    </p>
+
+    <p>
+      Loki took a little longer to become ready and initially returned a
+      <code>503</code> from its readiness endpoint. It recovered, and a later check
+      returned <code>200</code>. That's a useful reminder that a service starting
+      isn't always the same thing as a service being ready to handle requests.
+    </p>
+
+    <figure>
+      <img
+        src="/blog/assets/RebootCheck.png"
+        alt="Terminal output from Hoth showing the post-reboot service and system checks"
+        loading="lazy"
+      >
+      <figcaption>
+        The post-reboot verification from Hoth: system health, services, containers,
+        and endpoint checks.
+      </figcaption>
+    </figure>
+
+    <p>
+      I also checked the public routes for <code>tylerswarm.com</code>,
+      <code>www.tylerswarm.com</code>, and <code>api.tylerswarm.com</code>. All three
+      returned successful HTTP responses.
+    </p>
+
+    <h2>What this test does and doesn't prove</h2>
+
+    <p>
+      The reboot test went well. Hoth came back, the services I checked recovered,
+      and the public endpoints were responding without me having to manually start
+      everything.
+    </p>
+
+    <p>
+      That doesn't mean every possible recovery scenario has been tested. A normal
+      operating-system reboot is not the same as losing power unexpectedly. I still
+      need to verify the BIOS setting that controls what the machine does when power
+      is restored. I also need to revisit the firewall rules when I finish moving
+      the network over to the Cisco router and wired connection, since the current
+      rules refer to the Wi-Fi interface.
+    </p>
+
+    <h2>A better kind of progress</h2>
+
+    <p>
+      It's easy to measure a homelab by how many services it runs or how much new
+      hardware gets added. But being able to restart the machine and trust it to
+      recover is a different kind of progress.
+    </p>
+
+    <p>
+      Hoth isn't finished, and there are still things I want to improve. But this
+      was a good milestone: I rebooted the server, checked the pieces that matter,
+      and didn't have to spend the next hour bringing the environment back to life.
+    </p>
+
+    <p>
+      That's the kind of infrastructure I want to build: something I can keep
+      expanding, but that doesn't need me standing over it every time it restarts.
+    </p>
+
+    <p><a href="/blog.html">← Back to the blog</a></p>
+  </main>
+
+  <footer>© 2026 John Tyler Swarm • Built on my homelab</footer>
+</body>
+</html>

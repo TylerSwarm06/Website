@@ -29,10 +29,15 @@ cp frontend/public/projects/assets/grafana-monitoring.png frontend/dist/projects
 rm -f frontend/dist/projects/assets/hoth-infrastructure.drawio
 rm -f frontend/dist/projects/assets/hoth-infrastructure.backup.drawio
 
-
+# Publish blog articles.
 if [ -d frontend/public/blog ]; then
   cp frontend/public/blog/*.html frontend/dist/blog/ 2>/dev/null || true
 fi
 
-echo "Deploy complete."
+# Publish approved blog images.
+mkdir -p frontend/dist/blog/assets
+if [ -f frontend/public/blog/assets/RebootCheck.png ]; then
+  cp frontend/public/blog/assets/RebootCheck.png frontend/dist/blog/assets/
+fi
 
+echo "Deploy complete."
