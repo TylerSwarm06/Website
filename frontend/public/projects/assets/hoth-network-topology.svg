@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1050" viewBox="0 0 1600 1050" role="img" aria-labelledby="title desc">
+  <title id="title">Hoth Home Network — Logical Topology</title>
+  <desc id="desc">Logical home network diagram. Internet connects to Bastion, then Bespin, then the Nighthawk access point. Hoth and Yavin are Wi-Fi clients. Deathstar is a LAN client whose connection type is not verified. DNS requests use Pi-hole on Hoth and Unbound on Hoth.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1728"/><stop offset="1" stop-color="#14243a"/></linearGradient>
+    <linearGradient id="router" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#173b5a"/><stop offset="1" stop-color="#1e5670"/></linearGradient>
+    <linearGradient id="server" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#164b45"/><stop offset="1" stop-color="#17665a"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity=".28"/></filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 z" fill="#7dd3fc"/></marker>
+    <marker id="dnsArrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 z" fill="#fbbf24"/></marker>
+    <style>
+      text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#e5edf7}
+      .heading{font-size:34px;font-weight:700;letter-spacing:1px}
+      .sub{font-size:18px;fill:#a9bad0}
+      .node{fill:#13263c;stroke:#52718f;stroke-width:2}
+      .nodeTitle{font-size:25px;font-weight:700}
+      .nodeSub{font-size:17px;fill:#b7c8da}
+      .small{font-size:15px;fill:#9fb2c8}
+      .line{fill:none;stroke:#7dd3fc;stroke-width:4;marker-end:url(#arrow)}
+      .wifi{fill:none;stroke:#60a5fa;stroke-width:3;stroke-dasharray:10 9}
+      .dns{fill:none;stroke:#fbbf24;stroke-width:3;stroke-dasharray:7 7;marker-end:url(#dnsArrow)}
+      .tag{font-size:14px;font-weight:700;fill:#0b1728}
+    </style>
+  </defs>
+  <rect width="1600" height="1050" rx="28" fill="url(#bg)"/>
+  <text x="80" y="82" class="heading">HOTH HOME NETWORK</text>
+  <text x="80" y="119" class="sub">Logical topology • Bastion cutover complete • Hoth currently uses Wi-Fi</text>
+
+  <g filter="url(#shadow)">
+    <rect x="610" y="165" width="380" height="112" rx="18" class="node"/>
+    <text x="800" y="211" text-anchor="middle" class="nodeTitle">Internet / ISP</text>
+    <text x="800" y="244" text-anchor="middle" class="nodeSub">Upstream connection</text>
+
+    <rect x="610" y="350" width="380" height="130" rx="18" fill="url(#router)" stroke="#60a5fa" stroke-width="2"/>
+    <text x="800" y="399" text-anchor="middle" class="nodeTitle">BASTION</text>
+    <text x="800" y="432" text-anchor="middle" class="nodeSub">Cisco 2901 • Router / NAT / DHCP</text>
+    <text x="800" y="458" text-anchor="middle" class="nodeSub">LAN gateway: 192.168.1.1</text>
+
+    <rect x="610" y="565" width="380" height="112" rx="18" fill="url(#router)" stroke="#60a5fa" stroke-width="2"/>
+    <text x="800" y="610" text-anchor="middle" class="nodeTitle">BESPIN</text>
+    <text x="800" y="644" text-anchor="middle" class="nodeSub">Separate 8-port Ethernet switch</text>
+
+    <rect x="610" y="760" width="380" height="112" rx="18" class="node"/>
+    <text x="800" y="805" text-anchor="middle" class="nodeTitle">NIGHTHAWK AX4400</text>
+    <text x="800" y="839" text-anchor="middle" class="nodeSub">Access Point Mode • Wi-Fi</text>
+
+    <rect x="80" y="760" width="360" height="112" rx="18" fill="url(#server)" stroke="#34d399" stroke-width="2"/>
+    <text x="260" y="805" text-anchor="middle" class="nodeTitle">HOTH</text>
+    <text x="260" y="839" text-anchor="middle" class="nodeSub">192.168.1.179 • Wi-Fi client</text>
+
+    <rect x="80" y="910" width="360" height="92" rx="18" fill="#173b42" stroke="#34d399" stroke-width="2"/>
+    <text x="260" y="949" text-anchor="middle" class="nodeTitle">Pi-hole + Unbound</text>
+    <text x="260" y="978" text-anchor="middle" class="nodeSub">DNS filtering + recursive resolver</text>
+
+    <rect x="1160" y="760" width="340" height="112" rx="18" class="node"/>
+    <text x="1330" y="805" text-anchor="middle" class="nodeTitle">YAVIN</text>
+    <text x="1330" y="839" text-anchor="middle" class="nodeSub">Raspberry Pi • Wi-Fi client</text>
+
+    <rect x="1160" y="565" width="340" height="112" rx="18" class="node"/>
+    <text x="1330" y="610" text-anchor="middle" class="nodeTitle">DEATHSTAR</text>
+    <text x="1330" y="644" text-anchor="middle" class="nodeSub">192.168.1.229 • LAN client</text>
+  </g>
+
+  <path d="M800 277 V350" class="line"/>
+  <path d="M800 480 V565" class="line"/>
+  <path d="M800 677 V760" class="line"/>
+  <text x="822" y="525" class="small">LAN path</text>
+  <path d="M610 816 H440" class="wifi"/>
+  <path d="M990 816 H1160" class="wifi"/>
+  <text x="515" y="795" class="small">Wi-Fi</text>
+  <text x="1045" y="795" class="small">Wi-Fi</text>
+  <path d="M990 621 H1160" fill="none" stroke="#9fb2c8" stroke-width="3" stroke-dasharray="4 8"/>
+  <text x="1075" y="600" text-anchor="middle" class="small">Connection type</text>
+  <text x="1075" y="620" text-anchor="middle" class="small">not verified</text>
+
+  <path d="M260 872 V910" class="dns"/>
+  <rect x="470" y="916" width="590" height="86" rx="14" fill="#3a2d14" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="765" y="950" text-anchor="middle" font-size="19" font-weight="700" fill="#fbbf24">DNS SERVICE ON HOTH</text>
+  <text x="765" y="980" text-anchor="middle" class="nodeSub">Pi-hole forwards upstream to Unbound at 192.168.1.179:5335</text>
+
+  <rect x="80" y="165" width="410" height="112" rx="18" fill="#10263a" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="285" y="207" text-anchor="middle" font-size="19" font-weight="700">NETWORK NOTES</text>
+  <text x="285" y="238" text-anchor="middle" class="nodeSub">LAN: 192.168.1.0/24</text>
+  <text x="285" y="261" text-anchor="middle" class="nodeSub">DHCP and gateway: Bastion</text>
+
+  <text x="80" y="1030" class="small">Diagram shows logical relationships, not exact physical ports, cable routes, or client-by-client DNS attribution.</text>
+</svg>

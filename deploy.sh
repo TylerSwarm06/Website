@@ -22,6 +22,7 @@ mkdir -p frontend/dist/projects/assets
 
 # Publish only the intended website images; keep Draw.io source files private.
 cp frontend/public/projects/assets/hoth-infrastructure.svg frontend/dist/projects/assets/
+cp frontend/public/projects/assets/hoth-network-topology.svg frontend/dist/projects/assets/
 cp frontend/public/projects/assets/grafana-infrastructure.png frontend/dist/projects/assets/
 cp frontend/public/projects/assets/grafana-docker.png frontend/dist/projects/assets/
 cp frontend/public/projects/assets/grafana-monitoring.png frontend/dist/projects/assets/

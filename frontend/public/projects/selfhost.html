@@ -510,22 +510,46 @@
 
           <div class="visual-grid">
             <article class="visual-card">
-              <h3>Network &amp; Service Architecture</h3>
+              <h3>Home Network Topology</h3>
               <p>
-                A visual overview of the Hoth infrastructure, network connections, and
-                self-hosted services.
+                A logical view of the home network: the ISP connection, Bastion router,
+                Bespin switch, Nighthawk wireless access point, and connected clients.
+                Physical port assignments and cable routes are not represented.
+              </p>
+              <a
+                class="diagram-link"
+                href="/projects/assets/hoth-network-topology.svg"
+                target="_blank"
+                rel="noopener"
+                aria-label="Open the Hoth home network topology diagram"
+              >
+                <img
+                  class="diagram-image"
+                  src="/projects/assets/hoth-network-topology.svg"
+                  alt="Logical home network topology showing Bastion, Bespin, Nighthawk, Hoth, Yavin, and Deathstar"
+                  loading="lazy"
+                >
+              </a>
+            </article>
+
+            <article class="visual-card">
+              <h3>Application &amp; Monitoring Architecture</h3>
+              <p>
+                A view of the application services, Cloudflare Tunnel access, Docker
+                networking, and monitoring/observability stack. This diagram describes
+                the service architecture, not the physical home network.
               </p>
               <a
                 class="diagram-link"
                 href="/projects/assets/hoth-infrastructure.svg"
                 target="_blank"
                 rel="noopener"
-                aria-label="Open the network and service architecture diagram"
+                aria-label="Open the application and monitoring architecture diagram"
               >
                 <img
                   class="diagram-image"
                   src="/projects/assets/hoth-infrastructure.svg"
-                  alt="Hoth network and service architecture diagram"
+                  alt="Hoth application services and monitoring architecture diagram"
                   loading="lazy"
                 >
               </a>
