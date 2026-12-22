@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>24: Live Another Day — The Bastion Cutover | John Tyler Swarm</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Eight hours to break the internet and hopefully fix it before she gets home: an entirely avoidable home networking thriller.">
+  <style>
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.7; }
+    a { color: #38bdf8; text-decoration: none; }
+    a:hover { color: #7dd3fc; }
+    header { padding: 20px; border-bottom: 1px solid #334155; }
+    .topbar { max-width: 900px; margin: auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .site-name { color: #e2e8f0; font-weight: 700; font-size: 1.1rem; }
+    nav { display: flex; gap: 18px; flex-wrap: wrap; }
+    nav a { color: #cbd5e1; }
+    main { max-width: 760px; margin: 60px auto; padding: 0 22px; }
+    .eyebrow { color: #38bdf8; text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; font-weight: 600; }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; margin: 12px 0; }
+    .subtitle { color: #cbd5e1; font-size: 1.2rem; margin: 0 0 8px; }
+    .date { color: #94a3b8; font-size: .95rem; margin-bottom: 32px; }
+    h2 { font-size: 1.35rem; margin-top: 32px; }
+    p, ul { color: #cbd5e1; }
+    ul { padding-left: 24px; }
+    footer { text-align: center; padding: 30px 20px; border-top: 1px solid #334155; color: #94a3b8; }
+    @media (max-width: 600px) { main { margin: 38px auto; } header { padding: 16px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <a class="site-name" href="/">John Tyler Swarm</a>
+      <nav><a href="/">Home</a><a href="/projects.html">Projects</a><a href="/blog.html">Blog</a></nav>
+    </div>
+  </header>
+  <main>
+    <div class="eyebrow">Infrastructure</div>
+    <h1>24: Live Another Day — The Bastion Cutover</h1>
+    <p class="subtitle">Eight Hours to Break the Internet (And Hopefully Fix It Before She Gets Home)</p>
+    <div class="date">December 21, 2026</div>
+    <p><em>An entirely avoidable home networking thriller.</em></p>
+
+    <h2>08:00:00 — The Beginning of the End</h2>
+    <p>There are certain projects you approach with careful planning, preparation, and a healthy respect for the consequences of failure.</p>
+    <p>And then there are projects you start when your wife leaves for work and you realize you have approximately eight hours to fundamentally restructure your entire home network.</p>
+    <p>Welcome to the Bastion cutover.</p>
+    <p>The objective was straightforward enough: replace the consumer-router-centric setup with something a little more capable. Something with proper routing, a more deliberate network layout, and the flexibility to manage the growing collection of devices and services running on my network.</p>
+    <p>I'd acquired a Cisco router.</p>
+    <p>I'd named it Bastion.</p>
+    <p>Because apparently, giving networking equipment a name makes it a perfectly reasonable idea to trust it with the internet connectivity of an entire household.</p>
+    <p>The plan was to make Bastion the primary router, move wireless duties to the TP-Link Nighthawk AX4400, and let the separate TP-Link eight-port switch handle the wired infrastructure.</p>
+    <p>Behind all of this sat Hoth, my Linux server, running a collection of services that had gradually become rather important to how the household operated.</p>
+    <p>DNS, Pi-hole, Unbound, Docker, AI services, monitoring, automation.</p>
+    <p>You know. Normal household stuff.</p>
+    <p>The Raspberry Pi was also part of the network, although it was connected over Wi-Fi.</p>
+    <p>The preparation had been done. The configuration had been reviewed. The physical layout had been considered.</p>
+    <p>There was a plan.</p><p>There was a rollback strategy.</p><p>There was, most importantly, a deadline.</p>
+    <p>And somewhere in the back of my mind was the reassuring thought that eight hours was plenty of time.</p>
+    <p>It wasn't.</p>
+
+    <h2>07:00:00 — The First Domino</h2>
+    <p>The idea was to move the network's routing responsibilities to Bastion.</p>
+    <p>This wasn't just swapping one router for another. It meant changing the infrastructure that everything else depended on.</p>
+    <p>Bastion would handle WAN connectivity, NAT, DHCP, and the LAN gateway.</p>
+    <p>The Cisco configuration was straightforward enough:</p>
+    <ul><li>WAN interface: DHCP.</li><li>LAN interface: 192.168.1.1/24.</li><li>NAT overload.</li><li>DHCP pool: 192.168.1.50–192.168.1.149.</li><li>SSH management.</li></ul>
+    <p>Nothing particularly exotic.</p>
+    <p>Just enough enterprise networking to make a home network feel like it needed a change advisory board.</p>
+    <p>The Nighthawk AX4400 would eventually become an access point rather than another router. The goal was to eliminate competing routing and DHCP responsibilities.</p>
+    <p>Simple in theory.</p>
+    <p>In practice, networking has a wonderful way of reminding you that every device has an opinion about who should be in charge.</p>
+    <p>And when those opinions conflict, nobody gets internet.</p>
+
+    <h2>06:00:00 — Everything Depends on Everything</h2>
+    <p>This is where a home lab becomes a little different from a typical home network.</p>
+    <p>When the router goes down, you lose internet.</p>
+    <p>When the DNS server goes down, you might have internet but everything looks broken.</p>
+    <p>When your server hosts the DNS service, and your network changes, and your DNS server is suddenly difficult to reach, troubleshooting becomes an exercise in determining which part of the infrastructure is currently lying to you.</p>
+    <p>Hoth wasn't just another computer on the network.</p><p>It was infrastructure.</p>
+    <p>Pi-hole was handling DNS at 192.168.1.179, with Unbound providing recursive DNS resolution.</p>
+    <p>That meant the cutover had to account for more than just whether a device could obtain an IP address.</p>
+    <p>Could it resolve a domain?</p><p>Could it reach the internet?</p><p>Could it communicate with Hoth?</p><p>Could the services that depended on the network still function?</p>
+    <p>These are the questions you ask when you're deliberately making your home network more complicated in the name of making it better.</p>
+    <p>I was about to discover just how many moving parts I'd accumulated.</p>
+
+    <h2>05:00:00 — The Clock Is Still Ticking</h2>
+    <p>The physical network was being reorganized around Bastion and the TP-Link switch.</p>
+    <p>The Nighthawk AX4400 needed to stop acting as a router and become an access point.</p>
+    <p>That distinction sounds trivial until you're staring at a router administration page, looking at two radio buttons, knowing that one of them is responsible for the current household internet connection.</p>
+    <p>Wireless Router Mode.</p><p>Access Point Mode.</p>
+    <p>One button separates the old architecture from the new one.</p>
+    <p>No pressure.</p>
+    <p>Meanwhile, the network wasn't just a collection of laptops and phones. It was a small ecosystem of services, servers, containers, and devices that all expected the infrastructure to behave exactly as it had before.</p>
+    <p>They had not been consulted about the migration.</p>
+
+    <h2>04:00:00 — The Troubleshooting Begins</h2>
+    <p>At some point, the distinction between a network administrator and a person frantically trying to restore connectivity becomes largely academic.</p>
+    <p>You start checking interfaces.</p><p>You check IP addresses.</p><p>You check routes.</p><p>You check DNS.</p>
+    <p>You check whether the problem is the router, the switch, the access point, or the device you're currently using to troubleshoot the router, switch, and access point.</p>
+    <p>There is a special kind of frustration involved in troubleshooting a network using the network you're troubleshooting.</p>
+    <p>It's a little like repairing the brakes on a moving car.</p>
+    <p>The objective was no longer simply to complete the cutover.</p>
+    <p>It was to get the infrastructure stable enough that the household could function again.</p>
+    <p>And the clock was still running.</p>
+
+    <h2>03:00:00 — Bastion Holds the Line</h2>
+    <p>The Cisco router was doing what it was supposed to do.</p>
+    <p>Bastion had its WAN connectivity, its LAN gateway, and its routing configuration.</p>
+    <p>Internet connectivity was established.</p>
+    <p>That was a significant milestone.</p>
+    <p>But getting packets out to the internet and having an entire home network operating normally are two very different achievements.</p>
+    <p>There were still devices to account for, wireless connectivity to verify, and services to validate.</p>
+    <p>A successful ping is encouraging.</p>
+    <p>A functioning household is considerably more convincing.</p>
+
+    <h2>02:00:00 — The Home Lab Strikes Back</h2>
+    <p>The network was taking shape, but there was still a distinction between getting the core infrastructure working and declaring victory.</p>
+    <p>Hoth needed to remain reachable.</p><p>DNS needed to work.</p><p>The wireless network needed to behave.</p>
+    <p>The Raspberry Pi was on Wi-Fi, not Ethernet, which meant it had its own wireless dependency to consider.</p>
+    <p>And, of course, there was the small matter of making sure the new architecture didn't introduce a collection of problems that would take another weekend to untangle.</p>
+    <p>The temptation at this stage is to start making additional improvements.</p>
+    <p>Don't.</p>
+    <p>This is how eight-hour projects become three-day projects — and you end up sleeping on the couch.</p>
+    <p>But this was not the day to redesign the entire internet from the living room.</p>
+    <p>This was the day to finish the cutover.</p>
+
+    <h2>01:00:00 — The Cost of Ambition</h2>
+    <p>At this point, you start evaluating success using a slightly different set of criteria.</p>
+    <p>Does the internet work?</p><p>Can the laptop communicate with Hoth?</p><p>Is Bastion doing its job?</p>
+    <p>Can the television stream something without requiring an emergency network intervention?</p>
+    <p>Are the critical services reachable?</p>
+    <p>These are reasonable questions.</p>
+    <p>They're also questions that would have been considerably less stressful if asked before unplugging everything.</p>
+    <p>The good news was that the wireless network was working exactly as intended. The TV was online. Hoth was connected over Wi-Fi. I was connected over Wi-Fi. The Nighthawk was doing its job.</p>
+    <p>Bastion had taken over routing, and the new architecture was coming together.</p>
+    <p>The Raspberry Pi was another matter, but that turned out to be a power supply issue rather than a networking problem.</p>
+    <p>One problem at a time. I was making progress.</p>
+    <p>And then there's the realization that eight hours is not an especially generous window when you're rebuilding the infrastructure that keeps your entire household connected.</p>
+    <p>The original goal was to improve the network.</p>
+    <p>The immediate goal was to avoid becoming the reason nobody else in the house could use it.</p>
+
+    <h2>00:00:00 — We Have a Network</h2>
+    <p>Bastion was online. Routing was working. Internet connectivity was established. The Nighthawk was providing wireless access, Hoth was reachable, and the household devices were back where they belonged.</p>
+    <p>The new architecture was taking shape.</p>
+    <p>Was every last detail finished? No.</p><p>Was there more work to do? Absolutely.</p>
+    <p>But the important thing was that the network was functioning, and the foundation was in place.</p>
+    <p>There is something particularly satisfying about finally getting a network back after spending hours rearranging the infrastructure that makes it work.</p>
+    <p>There is also something particularly stupid about voluntarily putting yourself in that position.</p>
+    <p>The original objective was to build a better network.</p>
+    <p>Mission accomplished, with a few more gray hairs than I started with.</p>
+    <p>Eight hours. One major network overhaul. A whole lot of troubleshooting.</p>
+    <p>And somehow, when she got home, the internet worked.</p>
+    <p>I'm calling that a win.</p>
+    <p>Now, if someone wants to pay me to do this professionally, I'm available.</p>
+    <p><strong>Preferably with a slightly larger change window.</strong></p>
+    <p><a href="/blog.html">← Back to the blog</a></p>
+  </main>
+  <footer>© 2026 John Tyler Swarm • Built on my homelab</footer>
+</body>
+</html>
